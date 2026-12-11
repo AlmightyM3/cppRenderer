@@ -5,8 +5,7 @@
 #include <unordered_map>
 #include <glm/glm.hpp>
 
-struct uniformInfo
-{
+struct uniformInfo {
     GLint location;
     GLsizei count;
 };

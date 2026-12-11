@@ -3,8 +3,7 @@
 #include <iostream>
 #include <glm/gtc/type_ptr.hpp>
 
-static void handleCompileError(GLuint shader)
-{
+static void handleCompileError(GLuint shader) {
 	GLint result = GL_FALSE;
 	glGetShaderiv(shader, GL_COMPILE_STATUS, &result);
 	if (result == GL_FALSE) {
@@ -15,8 +14,7 @@ static void handleCompileError(GLuint shader)
 		exit(-1);
 	};
 }
-static void handleLinkError(GLuint program)
-{
+static void handleLinkError(GLuint program) {
 	GLint result = GL_FALSE;
 	glGetProgramiv(program, GL_LINK_STATUS, &result);
 	if (result == GL_FALSE) {

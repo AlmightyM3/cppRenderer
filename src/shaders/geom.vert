@@ -11,8 +11,7 @@ out vec3 normal;
 uniform mat4 camera;
 uniform mat4 transform;
 
-void main()
-{
+void main() {
 	gl_Position = camera * transform * vec4(aPos, 1.0f);
 	fragPos = gl_Position.xyz;
 	texCoord = aTex;

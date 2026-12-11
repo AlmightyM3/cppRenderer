@@ -17,11 +17,9 @@
 #include "renderbuffer.h"
 
 
-static void OpenGL_ErrorCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, GLchar const* message, void const* user_param)
-{
+static void OpenGL_ErrorCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, GLchar const* message, void const* user_param) {
 	auto const src_str = [source]() {
-		switch (source)
-		{
+		switch (source) {
 			case GL_DEBUG_SOURCE_API: return "API";
 			case GL_DEBUG_SOURCE_WINDOW_SYSTEM: return "WINDOW SYSTEM";
 			case GL_DEBUG_SOURCE_SHADER_COMPILER: return "SHADER COMPILER";
@@ -33,8 +31,7 @@ static void OpenGL_ErrorCallback(GLenum source, GLenum type, GLuint id, GLenum s
 	}();
 
 	auto const type_str = [type]() {
-		switch (type)
-		{
+		switch (type) {
 			case GL_DEBUG_TYPE_ERROR: return "ERROR";
 			case GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR: return "DEPRECATED_BEHAVIOR";
 			case GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR: return "UNDEFINED_BEHAVIOR";
@@ -55,17 +52,15 @@ static void OpenGL_ErrorCallback(GLenum source, GLenum type, GLuint id, GLenum s
 			default: return "SEVERITY " + severity;
 		}
 	}();
-	std::cerr << src_str << ", " << type_str << ", " << severity_str << ", " << id << ": " << message << '\n';
+	std::cerr << src_str << ", " << type_str << ", " << severity_str << ", " << id << ": " << message << std::endl;
 }
 
-static void GLFW_ErrorCallback(int error, const char* description)
-{
-	std::cerr << "GLFW ERROR: " << description << "\n";
+static void GLFW_ErrorCallback(int error, const char* description) {
+	std::cerr << "GLFW ERROR: " << description << std::endl;
 }
 
 std::unordered_map<int, bool> keys;
-static void GLFW_KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
-{
+static void GLFW_KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods) {
 	if (action == GLFW_PRESS) {
 		if (key == GLFW_KEY_ESCAPE)
 			glfwSetWindowShouldClose(window, GLFW_TRUE);
@@ -80,16 +75,13 @@ struct {
 	int width, height;
 	bool changed;
 } resizeData;
-static void GLFW_ResizeCallback(GLFWwindow* window, int width, int height)
-{
+static void GLFW_ResizeCallback(GLFWwindow* window, int width, int height) {
 	resizeData = { width, height, true };
 }
 
-int main()
-{
+int main() {
 	// Start glfw
-	if (!glfwInit())
-	{
+	if (!glfwInit()) {
 		std::cerr << "GLFW ERROR: GLFW initialization failed.\n"; // Initialization failed
 		return -1;
 	}
@@ -100,8 +92,7 @@ int main()
 
 	// Create the window
 	GLFWwindow* window = glfwCreateWindow(1920, 1080, "cppRenderer", NULL, NULL);
-	if (!window)
-	{
+	if (!window) {
 		std::cerr << "GLFW ERROR: Window or OpenGL context creation failed.\n";// Window or OpenGL context creation failed
 		glfwTerminate();
 		return -1;
@@ -114,7 +105,7 @@ int main()
 	// Set up OpenGL
 	glfwMakeContextCurrent(window);
 	int version = gladLoadGL(glfwGetProcAddress);
-	std::cout << "GL " << GLAD_VERSION_MAJOR(version) << "." << GLAD_VERSION_MINOR(version) << "\n";
+	std::cout << "GL " << GLAD_VERSION_MAJOR(version) << "." << GLAD_VERSION_MINOR(version) << std::endl;
 
 	glEnable(GL_DEBUG_OUTPUT);
 	glDebugMessageCallback(OpenGL_ErrorCallback, nullptr);
@@ -169,8 +160,7 @@ int main()
 	double oldTime = glfwGetTime();
 
 	// Start main loop
-	while (!glfwWindowShouldClose(window))
-	{
+	while (!glfwWindowShouldClose(window)) {
 		// Handle events
 		glfwPollEvents();
 		if (resizeData.changed) {

@@ -16,9 +16,7 @@ Mesh::Mesh(std::string filePath) {
 	Mesh::uploadData();
 }
 
-Mesh::~Mesh() {
-
-}
+Mesh::~Mesh() { }
 
 void Mesh::uploadData() {
 	unsigned int VBO;
@@ -104,7 +102,7 @@ void Mesh::loadOBJ(std::string filePath) {
 				faces.push_back(face[1]);
 				faces.push_back(face[2]);
 			}
-			else if (face.size() > 3){ // Otherwise we need to triangulate the face.
+			else if (face.size() > 3) { // Otherwise we need to triangulate the face.
 				for (int i = 0; i < face.size() - 1; i++) {
 					faces.push_back(face[0]);
 					faces.push_back(face[i]);
@@ -127,8 +125,7 @@ void Mesh::loadOBJ(std::string filePath) {
 		std::string faceSegment;
 		std::vector<int> faceIndices;
 
-		while (std::getline(face, faceSegment, '/'))
-		{
+		while (std::getline(face, faceSegment, '/')) {
 			if (faceSegment == "") {
 				faceIndices.push_back(-1);
 				continue;

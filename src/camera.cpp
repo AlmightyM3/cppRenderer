@@ -14,9 +14,7 @@ Camera::Camera(glm::vec3 pos, glm::vec3 dir, glm::vec3 up, float ratio, float fo
 	Camera::recalculateMatrix();
 }
 
-Camera::~Camera() {
-
-}
+Camera::~Camera() {}
 
 void Camera::recalculateMatrix() {
 	Camera::matrix = glm::perspective(Camera::fov, Camera::aspectRatio, 0.01f, 100.0f) * glm::lookAt(Camera::position, Camera::position + Camera::direction, Camera::worldUp);

@@ -10,8 +10,7 @@ in vec3 normal;
 
 uniform sampler2D testImg;
 
-void main()
-{
+void main() {
     gPosition = fragPos;
     gNormal = normalize(normal);
     gAlbedoSpec.rgb = texture(testImg, texCoord).rgb;
