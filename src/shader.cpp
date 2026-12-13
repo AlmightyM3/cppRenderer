@@ -44,7 +44,7 @@ Shader::~Shader() {
 
 void Shader::compileShader(std::string shaderPath, GLenum shaderType) {
 	std::ifstream shaderFile(shaderPath);
-	if (!shaderFile.is_open()){
+	if (!shaderFile.is_open()) {
 		std::cerr << "Failed to open file: " << shaderPath << "\n";
 		exit(-1);
 	}
@@ -82,15 +82,9 @@ void Shader::calculateUniforms() {
 		GLsizei length = 0;
 		GLsizei count = 0;
 		GLenum type = GL_NONE;
-
-		for (GLint i = 0; i < uniformCount; ++i)
-		{
+		for (GLint i = 0; i < uniformCount; ++i) {
 			glGetActiveUniform(Shader::program, i, maxNameLen, &length, &count, &type, uniformName.get());
-
-			uniformInfo tempUniformInfo = {};
-			tempUniformInfo.location = glGetUniformLocation(Shader::program, uniformName.get());
-			tempUniformInfo.count = count;
-
+			uniformInfo tempUniformInfo = { glGetUniformLocation(Shader::program, uniformName.get()), count };
 			Shader::uniforms.emplace(std::make_pair(std::string(uniformName.get(), length), tempUniformInfo));
 		}
 	}

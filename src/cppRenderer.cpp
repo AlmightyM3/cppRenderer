@@ -56,7 +56,7 @@ static void OpenGL_ErrorCallback(GLenum source, GLenum type, GLuint id, GLenum s
 }
 
 static void GLFW_ErrorCallback(int error, const char* description) {
-	std::cerr << "GLFW ERROR: " << description << std::endl;
+	std::cerr << "GLFW ERROR " << error << ": " << description << std::endl;
 }
 
 std::unordered_map<int, bool> keys;
