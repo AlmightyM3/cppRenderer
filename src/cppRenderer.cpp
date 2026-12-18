@@ -7,6 +7,7 @@
 #include "imgui.h"
 #include "imgui_impl_opengl3.h"
 #include "imgui_impl_glfw.h"
+#include "box3d/box3d.h"
 
 #include "shader.h"
 #include "mesh.h"
@@ -104,6 +105,7 @@ int main() {
 
 	// Set up OpenGL
 	glfwMakeContextCurrent(window);
+	glfwSwapInterval(1); // Use v-sync
 	int version = gladLoadGL(glfwGetProcAddress);
 	std::cout << "GL " << GLAD_VERSION_MAJOR(version) << "." << GLAD_VERSION_MINOR(version) << std::endl;
 
@@ -118,14 +120,38 @@ int main() {
 	// Setup Platform/Renderer backends
 	ImGui_ImplGlfw_InitForOpenGL(window, true); // Second param install_callback=true will install GLFW callbacks and chain to existing ones.
 	ImGui_ImplOpenGL3_Init();
+	ImGui::GetStyle().FontSizeBase = 28.0f;
 
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_DEPTH_TEST);
+
+	b3WorldDef worldDef = b3DefaultWorldDef();
+	worldDef.gravity = { 0.0f, -5.0f, 0.0f };
+	b3WorldId worldId = b3CreateWorld(&worldDef);
+
+	b3BodyDef groundBodyDef = b3DefaultBodyDef();
+	groundBodyDef.position = { 0.0f, -3.0f, 0.0f };
+	b3BodyId groundId = b3CreateBody(worldId, &groundBodyDef);
+	b3BoxHull groundBox = b3MakeBoxHull(8.0f, 1.0f, 8.0f);
+	b3ShapeDef groundShapeDef = b3DefaultShapeDef();
+	b3CreateHullShape(groundId, &groundShapeDef, &groundBox.base);
+
+	b3BodyDef bodyDef = b3DefaultBodyDef();
+	bodyDef.type = b3_dynamicBody;
+	bodyDef.position = { 0.0f, 4.0f, 0.0f };
+	b3BodyId bodyId = b3CreateBody(worldId, &bodyDef);
+	b3BoxHull dynamicBox = b3MakeCubeHull(1.0f);
+	b3ShapeDef shapeDef = b3DefaultShapeDef();
+	shapeDef.density = 1.0f;
+	shapeDef.baseMaterial.friction = 0.3f;
+	b3CreateHullShape(bodyId, &shapeDef, &dynamicBox.base);
 
 	Mesh suzanne = Mesh("Suzanne.obj");
 	Transform suzanneTransform = Transform(glm::vec3(2.0f, 0.0f, 1.0f));
 	Mesh cube = Mesh("Cube.obj");
 	Transform cubeTransform = Transform();
+
+	Transform groundTransform = Transform({ 0.0f, -3.0f, 0.0f }, {1.0f, 0.0f, 0.0f}, 0, { 8.0f, 1.0f, 8.0f });
 
 	Texture uvGrid = Texture("uvGrid.png");
 
@@ -194,7 +220,16 @@ int main() {
 		mouseX = xpos;
 		mouseY = ypos;
 
-		cubeTransform.rotationAngle += dt * 0.5f;
+		b3World_Step(worldId, std::min(dt, 1.0f/60.0f), 4); // Maybe use fixed 1/60 instead of dt
+
+		b3Vec3 position = b3Body_GetPosition(bodyId);
+		cubeTransform.position = { position.x, position.y, position.z };
+		if (keys[GLFW_KEY_SPACE])
+			std::cout << "Cube pos: " << position.x << " " << position.y << " " << position.z << std::endl;
+		float angleRad = 0.0f;
+		b3Vec3 axis = b3GetAxisAngle(&angleRad, b3Body_GetRotation(bodyId));
+		cubeTransform.rotationAngle = angleRad;
+		cubeTransform.rotationAxis = { axis.x, axis.y, axis.z };
 		cubeTransform.recalculateMatrix();
 
 		// Start the Dear ImGui frame
@@ -202,7 +237,10 @@ int main() {
 		ImGui_ImplGlfw_NewFrame();
 		ImGui::NewFrame();
 
-		ImGui::ShowDemoWindow();
+		ImGui::Begin("Preformance");
+		ImGui::Text("fps: %.3f", 1.0f / dt);
+		ImGui::Text("dt: %.3fms", dt * 1000.0f);
+		ImGui::End();
 
 		// Start geomatry pass
 		gBuffer.bind();
@@ -218,6 +256,9 @@ int main() {
 		suzanne.render();
 
 		geomShader.setMat4("transform", cubeTransform.matrix);
+		cube.render();
+
+		geomShader.setMat4("transform", groundTransform.matrix);
 		cube.render();
 
 		gBuffer.unbind();
@@ -243,6 +284,7 @@ int main() {
 	} 
 
 	// Close the app
+	b3DestroyWorld(worldId);
 	ImGui_ImplOpenGL3_Shutdown();
 	ImGui_ImplGlfw_Shutdown();
 	ImGui::DestroyContext();

@@ -57,3 +57,4 @@ packages/
 
 # External dependencies (if not managed by source control)
 vcpkg_installed/
+libraries/box3d/
