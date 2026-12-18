@@ -12,7 +12,7 @@
 - [x] GLAD2 (OpenGL 4.xx)
 - [x] glm
 - [x] DearImGui
-- [ ] JoltPhysics
+- [ ] Box3d
 
 ## Planned Classes:
 - [x] Shader

@@ -28,4 +28,7 @@ set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 add_subdirectory("libraries/glfw-3.4")
-target_link_libraries(cppRenderer glfw)
+
+add_subdirectory("libraries/box3d")
+
+target_link_libraries(cppRenderer glfw box3d)
