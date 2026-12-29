@@ -1,6 +1,7 @@
 #include "shader.h"
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <glm/gtc/type_ptr.hpp>
 
 static void handleCompileError(GLuint shader) {

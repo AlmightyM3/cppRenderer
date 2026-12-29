@@ -91,8 +91,13 @@ int main() {
 	glfwSetErrorCallback(GLFW_ErrorCallback);
 	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE); // Enter debug mode for better error messeges.
 
+	// Get the monitor's scale to account for the os resizeing things.
+	float xscale, yscale;
+	glfwGetMonitorContentScale(glfwGetPrimaryMonitor(), &xscale, &yscale);
+	float scale = fmin(xscale, yscale);
+	
 	// Create the window
-	GLFWwindow* window = glfwCreateWindow(1920, 1080, "cppRenderer", NULL, NULL);
+	GLFWwindow* window = glfwCreateWindow(1920 / xscale, 1080 / yscale, "cppRenderer", NULL, NULL);
 	if (!window) {
 		std::cerr << "GLFW ERROR: Window or OpenGL context creation failed.\n";// Window or OpenGL context creation failed
 		glfwTerminate();
@@ -111,6 +116,7 @@ int main() {
 
 	glEnable(GL_DEBUG_OUTPUT);
 	glDebugMessageCallback(OpenGL_ErrorCallback, nullptr);
+	glViewport(0, 0, 1920, 1080);
 
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
@@ -120,7 +126,7 @@ int main() {
 	// Setup Platform/Renderer backends
 	ImGui_ImplGlfw_InitForOpenGL(window, true); // Second param install_callback=true will install GLFW callbacks and chain to existing ones.
 	ImGui_ImplOpenGL3_Init();
-	ImGui::GetStyle().FontSizeBase = 28.0f;
+	ImGui::GetStyle().FontSizeBase = 28.0f / scale;
 
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_DEPTH_TEST);
